@@ -2,6 +2,12 @@ const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector(".main-nav");
 const languageButtons = document.querySelectorAll("[data-language]");
 const heroVisual = document.querySelector(".hero-visual");
+const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointerPreference = window.matchMedia("(pointer: fine)");
+const coarsePointerPreference = window.matchMedia("(pointer: coarse)");
+const interactiveSurfaces = document.querySelectorAll(
+  ".audience-card, .service-card, .confidence-card, .process-grid li, .faq-list details, .legal-copy p, .privacy-copy p, .trust-grid > div, .recruitment-docs li, .phone-link, .quote-form, .location-map"
+);
 
 function updateHeroTilt(event) {
   if (!heroVisual) return;
@@ -18,9 +24,10 @@ function updateHeroTilt(event) {
 function resetHeroTilt() {
   heroVisual?.style.setProperty("--tilt-x", "-3deg");
   heroVisual?.style.setProperty("--tilt-y", "7deg");
+  heroVisual?.classList.remove("touch-active");
 }
 
-if (window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (finePointerPreference.matches && !reducedMotionPreference.matches) {
   window.addEventListener("mousemove", (event) => {
     document.body.classList.add("guard-light");
     document.body.style.setProperty("--cursor-x", `${event.clientX}px`);
@@ -35,9 +42,7 @@ if (window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers
   heroVisual?.addEventListener("pointermove", updateHeroTilt);
   heroVisual?.addEventListener("pointerleave", resetHeroTilt);
 
-  document.querySelectorAll(
-    ".audience-card, .service-card, .confidence-card, .process-grid li, .faq-list details, .legal-copy p, .privacy-copy p, .trust-grid > div, .recruitment-docs li, .phone-link, .quote-form, .location-map"
-  ).forEach((surface) => {
+  interactiveSurfaces.forEach((surface) => {
     surface.addEventListener("pointermove", (event) => {
       const bounds = surface.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width;
@@ -57,18 +62,78 @@ if (window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers
   });
 }
 
-if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (coarsePointerPreference.matches && !reducedMotionPreference.matches) {
+  let heroResetTimer = 0;
   heroVisual?.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch" || event.pointerType === "pen") updateHeroTilt(event);
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    window.clearTimeout(heroResetTimer);
+    heroVisual.classList.add("touch-active");
+    updateHeroTilt(event);
   });
   heroVisual?.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch" || event.pointerType === "pen") updateHeroTilt(event);
+    if (event.pointerType === "touch" || event.pointerType === "pen") {
+      heroVisual.classList.add("touch-active");
+      updateHeroTilt(event);
+    }
   });
-  heroVisual?.addEventListener("pointerup", resetHeroTilt);
-  heroVisual?.addEventListener("pointercancel", resetHeroTilt);
-}
+  heroVisual?.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    window.clearTimeout(heroResetTimer);
+    heroResetTimer = window.setTimeout(resetHeroTilt, 650);
+  });
+  heroVisual?.addEventListener("pointercancel", () => {
+    window.clearTimeout(heroResetTimer);
+    resetHeroTilt();
+  });
 
-const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const touchResetTimers = new WeakMap();
+  function clearSurfaceReset(surface) {
+    const timer = touchResetTimers.get(surface);
+    if (timer) window.clearTimeout(timer);
+    touchResetTimers.delete(surface);
+  }
+
+  function updateSurfaceTilt(event) {
+    const surface = event.currentTarget;
+    const bounds = surface.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    surface.style.setProperty("--card-tilt-x", `${(0.5 - y) * 7}deg`);
+    surface.style.setProperty("--card-tilt-y", `${(x - 0.5) * 9}deg`);
+    surface.style.setProperty("--shine-x", `${x * 100}%`);
+    surface.style.setProperty("--shine-y", `${y * 100}%`);
+    surface.classList.add("touch-active");
+  }
+
+  function clearSurfaceTilt(surface) {
+    surface.classList.remove("touch-active");
+    surface.style.removeProperty("--card-tilt-x");
+    surface.style.removeProperty("--card-tilt-y");
+    surface.style.removeProperty("--shine-x");
+    surface.style.removeProperty("--shine-y");
+  }
+
+  interactiveSurfaces.forEach((surface) => {
+    surface.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      clearSurfaceReset(surface);
+      updateSurfaceTilt(event);
+    });
+    surface.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" || event.pointerType === "pen") updateSurfaceTilt(event);
+    });
+    surface.addEventListener("pointerup", (event) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      clearSurfaceReset(surface);
+      touchResetTimers.set(surface, window.setTimeout(() => clearSurfaceTilt(surface), 500));
+    });
+    surface.addEventListener("pointercancel", () => {
+      clearSurfaceReset(surface);
+      clearSurfaceTilt(surface);
+    });
+  });
+}
 
 document.querySelectorAll(".starfield").forEach((canvas) => {
   const context = canvas.getContext("2d");

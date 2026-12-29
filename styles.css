@@ -2046,3 +2046,38 @@ main > section .container {
     animation: none !important;
   }
 }
+
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .hero-visual.touch-active .hero-shield {
+    transform: perspective(850px) rotateX(var(--tilt-x, -3deg)) rotateY(var(--tilt-y, 7deg)) translateZ(28px);
+    filter: drop-shadow(4px 9px 0 rgba(68,49,12,.8)) drop-shadow(0 24px 32px rgba(0,0,0,.6));
+  }
+
+  .hero-visual.touch-active::before { opacity: 1; }
+
+  .audience-card.touch-active,
+  .service-card.touch-active,
+  .confidence-card.touch-active,
+  .process-grid li.touch-active,
+  .faq-list details.touch-active,
+  .legal-copy p.touch-active,
+  .privacy-copy p.touch-active,
+  .trust-grid > div.touch-active,
+  .recruitment-docs li.touch-active,
+  .phone-link.touch-active,
+  .quote-form.touch-active,
+  .location-map.touch-active {
+    transform: perspective(900px) translateY(-3px) translateZ(14px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+    box-shadow: 0 9px 0 rgba(60,48,25,.12), 0 22px 36px rgba(28,24,16,.16);
+  }
+
+  .audience-card.touch-active::before,
+  .service-card.touch-active::before,
+  .confidence-card.touch-active::before,
+  .process-grid li.touch-active::before,
+  .faq-list details.touch-active::before,
+  .legal-copy p.touch-active::before,
+  .privacy-copy p.touch-active::before {
+    opacity: .8;
+  }
+}
