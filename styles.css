@@ -2081,3 +2081,36 @@ main > section .container {
     opacity: .8;
   }
 }
+
+@keyframes kelev-mobile-depth {
+  0%, 100% { transform: perspective(850px) rotateY(-7deg) rotateX(1deg); }
+  50% { transform: perspective(850px) rotateY(7deg) rotateX(-2deg); }
+}
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .hero-visual {
+    --tilt-x: -8deg;
+    --tilt-y: 14deg;
+    animation: kelev-mobile-depth 7s ease-in-out infinite;
+  }
+
+  .hero-visual .shield-orbit {
+    border-color: rgba(255, 218, 133, .48);
+    box-shadow: 0 0 18px rgba(211, 162, 60, .3), inset 0 0 14px rgba(211, 162, 60, .15);
+  }
+
+  .hero-visual .orbit-one { animation-duration: 14s; }
+  .hero-visual .orbit-two { animation-duration: 19s; }
+
+  .hero-visual::after {
+    border-color: rgba(255, 218, 133, .68);
+    box-shadow: 0 0 0 10px rgba(211,162,60,.07), 0 0 34px rgba(211,162,60,.3), inset 0 0 22px rgba(211,162,60,.15);
+    animation-duration: 12s;
+  }
+
+  .hero-visual .shield-scan {
+    opacity: .85;
+    animation-duration: 3.5s;
+    animation-delay: 0s;
+  }
+}

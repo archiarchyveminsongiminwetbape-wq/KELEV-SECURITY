@@ -22,8 +22,10 @@ function updateHeroTilt(event) {
 }
 
 function resetHeroTilt() {
-  heroVisual?.style.setProperty("--tilt-x", "-3deg");
-  heroVisual?.style.setProperty("--tilt-y", "7deg");
+  heroVisual?.style.removeProperty("--tilt-x");
+  heroVisual?.style.removeProperty("--tilt-y");
+  heroVisual?.style.removeProperty("--scene-x");
+  heroVisual?.style.removeProperty("--scene-y");
   heroVisual?.classList.remove("touch-active");
 }
 
