@@ -1,0 +1,13 @@
+{
+  "name": "kelev-security-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kelev Security static site with local AI assistant",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
